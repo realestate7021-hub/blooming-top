@@ -1,21 +1,45 @@
 {
   "office": {
-    "name": "",
-    "ceo": "",
+    "name": "단지내 블루밍 탑(241-2272) 부동산",
+    "ceo": "이수진",
     "position": "대표 공인중개사",
-    "phone": "",
-    "mobile": "",
-    "regNo": "",
+    "phone": "031-241-2272",
+    "mobile": "010-6886-4200",
+    "regNo": "41115-2024-00049",
     "bizNo": "",
-    "address": "",
-    "kakao": "",
+    "address": "경기 수원시 팔달구 화양로50번길 30 상가2동 101호",
+    "kakao": "https://open.kakao.com/o/sNxsfJSh",
     "slogan": "",
     "callMobile": true,
-    "logo": "",
-    "photo": ""
+    "logo": "사무실 단순로고 1.jpg",
+    "photo": "스크린샷 2024-08-21 141934.png"
   },
-  "area": "",
-  "color": "#1f5fd1",
-  "regions": [],
-  "groups": []
+  "area": "화서역",
+  "color": "#e8590c",
+  "regions": [
+    {
+      "code": "41115",
+      "name": "경기 수원시 팔달구"
+    },
+    {
+      "code": "41111",
+      "name": "경기 수원시 장안구"
+    }
+  ],
+  "groups": [
+    {
+      "name": "화서",
+      "code": "41115",
+      "dongs": [
+        "화서동"
+      ]
+    },
+    {
+      "name": "정자",
+      "code": "41111",
+      "dongs": [
+        "정자동"
+      ]
+    }
+  ]
 }
