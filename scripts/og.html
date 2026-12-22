@@ -26,6 +26,7 @@ body{font-family:Pretendard,sans-serif;position:relative;--g:#94703c;--dim:color
 .tel{font-size:44px;font-weight:600;line-height:1.2;letter-spacing:.02em;color:var(--ink);font-variant-numeric:lining-nums tabular-nums}
 .city{position:absolute;right:92px;bottom:84px;width:370px;height:440px;overflow:visible}
 /* 명함 */
+.mc{--g:#e0c391;--dim:rgba(251,245,234,.84)}
 .mc .ps{font-size:32px;font-weight:500;color:var(--g)}
 .mc .tel+.ft{margin-top:10px}
 .ph{position:absolute;right:100px;top:84px;width:350px;height:446px}
@@ -39,8 +40,8 @@ T.boot(C=>{
   const v=T.theme(C.color),O=C.office,e=T.esc,t=window.OGTYPE,b=document.body;
   const market=t==='market',card=t==='card';
   b.className=card?'mc':'';
-  b.style.setProperty('--ink',v['--wine']);b.style.setProperty('--ac',v['--pink']);
-  b.style.background={card:'linear-gradient(135deg,#fffefb,#f5ecdf)',market:'linear-gradient(135deg,#fff9f2,#f6dfc8)',news:'linear-gradient(135deg,#f8faf8,#dce5e0)'}[t];
+  b.style.setProperty('--ink',card?'#fbf5ea':v['--wine']);b.style.setProperty('--ac',v['--pink']);
+  b.style.background={card:`radial-gradient(80% 120% at 85% 0%,rgba(255,214,160,.2),transparent 70%),linear-gradient(140deg,color-mix(in srgb,${v['--wine']} 72%,#a88a70),color-mix(in srgb,${v['--wine']} 90%,#a88a70))`,market:'linear-gradient(135deg,#fff 40%,#f5f4f2)',news:'linear-gradient(135deg,#fbfbfa,#ebeae8)'}[t];
   // 실거래가: 점점 높아지는 아파트와 오르는 선
   const city=()=>{
     const hs=[130,185,165,245,320],w=62,gap=15;
@@ -59,12 +60,12 @@ T.boot(C=>{
   const paper=()=>{
     const ln=(x,y,w,n)=>Array.from({length:n},(_,i)=>`<rect x="${x}" y="${y+i*17}" width="${i===n-1?w*.62:w}" height="5" fill="var(--ink)" opacity=".2"/>`).join('');
     const name=C.area.length>7?'동네 소식':C.area+' 소식';
-    return `<svg class="city" viewBox="0 0 370 440" aria-hidden="true" style="filter:drop-shadow(0 16px 22px rgba(40,50,45,.2))">
-      <rect x="26" y="14" width="322" height="414" fill="#eef1ec" stroke="var(--g)" stroke-opacity=".5" transform="rotate(7 187 221)"/>
+    return `<svg class="city" viewBox="0 0 370 440" aria-hidden="true" style="filter:drop-shadow(0 16px 22px rgba(45,40,35,.2))">
+      <rect x="26" y="14" width="322" height="414" fill="#f6f5f3" stroke="var(--g)" stroke-opacity=".5" transform="rotate(7 187 221)"/>
       <g transform="rotate(-4 187 221)"><rect x="18" y="8" width="334" height="424" fill="#fffefa"/>
       <text x="185" y="66" text-anchor="middle" class="serif" font-size="38" font-weight="700" fill="var(--ink)">${e(name)}</text>
       <path d="M42 88H328M42 94H328" stroke="var(--g)" stroke-width="2"/>
-      <rect x="42" y="112" width="286" height="138" fill="#e3eae5"/>
+      <rect x="42" y="112" width="286" height="138" fill="#efedea"/>
       <path d="M62 250V186H112V250M124 250V148H178V250M190 250V170H242V250M254 250V200H308V250" fill="#fffefa" stroke="var(--g)" stroke-width="2"/>
       <rect x="42" y="270" width="210" height="13" fill="var(--ac)"/>
       ${ln(42,304,132,7)}${ln(196,304,132,7)}</g></svg>`;
