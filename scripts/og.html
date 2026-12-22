@@ -10,9 +10,8 @@
 <style>
 *{box-sizing:border-box;margin:0}
 html,body{width:1200px;height:630px;overflow:hidden}
-/* 샴페인 골드는 고정, 바탕색은 config 의 color 에서 와요 */
-body{font-family:Pretendard,sans-serif;position:relative;--g:#d8bc8c;--ink:#f8f1e6;--dim:rgba(248,241,230,.78)}
-body.light{--g:#9a7440;--dim:color-mix(in srgb,var(--ink) 76%,transparent)}
+/* 골드는 고정, 글씨색과 강조색은 config 의 color 에서 와요 */
+body{font-family:Pretendard,sans-serif;position:relative;--g:#94703c;--dim:color-mix(in srgb,var(--ink) 78%,transparent)}
 .serif{font-family:"Noto Serif KR",serif}
 .frame{position:absolute;inset:34px;border:1.5px solid var(--g);opacity:.6}
 .l{position:absolute;left:92px;top:84px;bottom:84px;width:620px;display:flex;flex-direction:column;color:var(--ink)}
@@ -38,33 +37,48 @@ body.light{--g:#9a7440;--dim:color-mix(in srgb,var(--ink) 76%,transparent)}
 <script>
 T.boot(C=>{
   const v=T.theme(C.color),O=C.office,e=T.esc,t=window.OGTYPE,b=document.body;
-  const light=t==='market',card=t==='card';
-  b.className=(light?'light ':'')+(card?'mc':'');
-  if(light)b.style.setProperty('--ink',v['--wine']);
-  b.style.background=light?'linear-gradient(135deg,#fffdf9,#f3eadc)':`radial-gradient(75% 110% at 88% 10%,color-mix(in srgb,${v['--wineglow']} 55%,transparent),transparent 72%),linear-gradient(150deg,${v['--wine']},${v['--wine2']})`;
-  // 아파트 선 그림. 뉴스는 밤이라 창에 불이 켜져 있어요
+  const market=t==='market',card=t==='card';
+  b.className=card?'mc':'';
+  b.style.setProperty('--ink',v['--wine']);b.style.setProperty('--ac',v['--pink']);
+  b.style.background={card:'linear-gradient(135deg,#fffefb,#f5ecdf)',market:'linear-gradient(135deg,#fff9f2,#f6dfc8)',news:'linear-gradient(135deg,#f8faf8,#dce5e0)'}[t];
+  // 실거래가: 점점 높아지는 아파트와 오르는 선
   const city=()=>{
-    const towers=[[0,96,250,4],[114,112,440,5],[244,126,336,5]];
-    const g=towers.map(([x,w,h,n],k)=>{
-      const gap=w/(n*2+1),rows=Math.floor((h-44)/26);let r='';
-      for(let j=0;j<rows;j++)for(let i=0;i<n;i++){
-        const lit=!light&&(i*7+j*5+k*3+i*j)%6===0;
-        r+=`<rect x="${x+gap*(2*i+1)}" y="${440-h+24+j*26}" width="${gap}" height="13" fill="var(--g)" opacity="${lit?1:.24}"/>`;
-      }
-      return `<rect x="${x}" y="${440-h}" width="${w}" height="${h}" fill="none" stroke="var(--g)" stroke-width="2"/>${r}`;
+    const hs=[130,185,165,245,320],w=62,gap=15;
+    const x=i=>i*(w+gap),top=i=>440-hs[i];
+    const g=hs.map((h,i)=>{
+      let r='';const last=i===hs.length-1;
+      for(let y=top(i)+20;y<416;y+=25)for(let k=0;k<3;k++)r+=`<rect x="${x(i)+11+k*15}" y="${y}" width="10" height="12" fill="${last?'#fff':'var(--g)'}" opacity="${last?.85:.3}"/>`;
+      return `<rect x="${x(i)}" y="${top(i)}" width="${w}" height="${h}" fill="${last?'var(--ac)':'rgba(255,255,255,.55)'}" stroke="${last?'var(--ac)':'var(--g)'}" stroke-width="2"/>${r}`;
     }).join('');
-    return `<svg class="city" viewBox="0 0 370 440" aria-hidden="true">${g}<path d="M-24 440H394" stroke="var(--g)" stroke-width="2"/></svg>`;
+    const pts=hs.map((h,i)=>[x(i)+w/2,top(i)-46]);
+    return `<svg class="city" viewBox="0 0 370 440" aria-hidden="true">${g}<path d="M-16 440H386" stroke="var(--g)" stroke-width="2"/>
+      <polyline points="${pts.join(' ')}" fill="none" stroke="var(--g)" stroke-width="3" stroke-linejoin="round"/>
+      ${pts.map(([a,c],i)=>i===4?`<circle cx="${a}" cy="${c}" r="11" fill="var(--ac)" stroke="#fff" stroke-width="4"/>`:`<circle cx="${a}" cy="${c}" r="6" fill="#fff" stroke="var(--g)" stroke-width="3"/>`).join('')}</svg>`;
+  };
+  // 뉴스: 접어 둔 신문
+  const paper=()=>{
+    const ln=(x,y,w,n)=>Array.from({length:n},(_,i)=>`<rect x="${x}" y="${y+i*17}" width="${i===n-1?w*.62:w}" height="5" fill="var(--ink)" opacity=".2"/>`).join('');
+    const name=C.area.length>7?'동네 소식':C.area+' 소식';
+    return `<svg class="city" viewBox="0 0 370 440" aria-hidden="true" style="filter:drop-shadow(0 16px 22px rgba(40,50,45,.2))">
+      <rect x="26" y="14" width="322" height="414" fill="#eef1ec" stroke="var(--g)" stroke-opacity=".5" transform="rotate(7 187 221)"/>
+      <g transform="rotate(-4 187 221)"><rect x="18" y="8" width="334" height="424" fill="#fffefa"/>
+      <text x="185" y="66" text-anchor="middle" class="serif" font-size="38" font-weight="700" fill="var(--ink)">${e(name)}</text>
+      <path d="M42 88H328M42 94H328" stroke="var(--g)" stroke-width="2"/>
+      <rect x="42" y="112" width="286" height="138" fill="#e3eae5"/>
+      <path d="M62 250V186H112V250M124 250V148H178V250M190 250V170H242V250M254 250V200H308V250" fill="#fffefa" stroke="var(--g)" stroke-width="2"/>
+      <rect x="42" y="270" width="210" height="13" fill="var(--ac)"/>
+      ${ln(42,304,132,7)}${ln(196,304,132,7)}</g></svg>`;
   };
   const office=`<div class="of">${O.logo?`<img src="${e(O.logo)}" alt="">`:''}<div>${O.slogan?`<small>${e(O.slogan)}</small>`:''}${e(O.name)}</div></div>`;
   const tel=card?(O.mobile||O.phone):(O.phone||O.mobile);
   const foot=`<div class="rule"></div>`+(card
     ?`${tel?`<div class="tel serif">${e(tel)}</div>`:''}<div class="ft">매일 새로워지는 ${e(C.area)} 신고가와 뉴스</div>`
-    :`<div class="ft">${light?'국토교통부 실거래 자료 · 매일 새벽 갱신':'재건축 · 분양 · 시세 소식 · 매일 새벽 모음'}</div>${tel?`<div class="tel serif" style="margin-top:6px">${e(tel)}</div>`:''}`);
+    :`<div class="ft">${market?'국토교통부 실거래 자료 · 매일 새벽 갱신':'재건축 · 분양 · 시세 소식 · 매일 새벽 모음'}</div>${tel?`<div class="tel serif" style="margin-top:6px">${e(tel)}</div>`:''}`);
   const mid=card
     ?(O.ceo?`<div class="ps">${e(O.position||'대표 공인중개사')}</div><div class="big serif" id="big" style="letter-spacing:.1em">${e(O.ceo)}</div>`
            :`<div class="ps">${e(C.area)}</div><div class="big serif" id="big">모바일 명함</div>`)
-    :`<div class="big serif" id="big">${e(C.area)}</div><div class="sub serif">${light?'아파트 실거래가 · 신고가':'부동산 뉴스'}</div>`;
-  b.innerHTML=`<div class="frame"></div>${card&&O.photo?`<div class="ph"><img src="${e(O.photo)}" alt=""></div>`:city()}
+    :`<div class="big serif" id="big">${e(C.area)}</div><div class="sub serif">${market?'아파트 실거래가 · 신고가':'부동산 뉴스'}</div>`;
+  b.innerHTML=`<div class="frame"></div>${card&&O.photo?`<div class="ph"><img src="${e(O.photo)}" alt=""></div>`:t==='news'?paper():city()}
     <div class="l">${office}<div class="mid">${mid}</div><div>${foot}</div></div>`;
   // 이름이 길면 글씨를 줄여요
   const big=document.getElementById('big');
