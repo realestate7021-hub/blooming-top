@@ -31,10 +31,11 @@ export function loadConfig() {
   const files = readdirSync(ROOT).filter(f => /\.(png|jpe?g|webp|gif|svg)$/i.test(f));
   const find = (want, re) => (want && files.find(f => f.toLowerCase() === want.toLowerCase())) || files.find(f => re.test(f)) || '';
   office.logo = find(office.logo, /^logo\.(png|jpe?g|webp|svg|gif)$/i);
+  office.brand = files.find(f => f === s(o.brand)) || ''; // 카톡 명함 그림 위쪽의 작은 로고 (선택)
   office.photo = find(office.photo, /^(profile|photo)\.(png|jpe?g|webp)$/i);
   // 설정에 적은 사진 이름과 올린 파일 이름이 다르면(예: '사진.png' ↔ '사진1.jpg'), 로고·카톡그림이 아닌 남은 사진 하나를 써요
   if (o.photo && !office.photo) {
-    const rest = files.filter(f => f !== office.logo && !/^og/i.test(f) && /\.(png|jpe?g|webp)$/i.test(f));
+    const rest = files.filter(f => f !== office.logo && f !== office.brand && !/^og/i.test(f) && /\.(png|jpe?g|webp)$/i.test(f));
     if (rest.length === 1) { office.photo = rest[0]; console.log(`::warning::config.json 의 사진 '${o.photo}' 이 없어서 '${rest[0]}' 을 대신 썼어요.`); }
     else console.log(`::warning::config.json 의 사진 '${o.photo}' 을 저장소에서 찾지 못했어요. 같은 이름으로 올려 주세요.`);
   }

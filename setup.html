@@ -217,7 +217,7 @@ const F=['name','ceo','position','phone','mobile','regNo','bizNo','address','kak
 F.forEach(f=>$(f).oninput=()=>upd(true));$('callMobile').onchange=()=>upd(true);$('extra').oninput=()=>upd(true);$('shop').onchange=()=>upd(true);
 function build(){
   const o={};F.forEach(f=>o[f]=$(f).value.trim());if(!o.position)o.position='대표 공인중개사';
-  o.callMobile=$('callMobile').value==='1';o.logo=S.logo;o.photo=S.photo;
+  o.callMobile=$('callMobile').value==='1';o.logo=S.logo;o.photo=S.photo;if(S.brand)o.brand=S.brand;
   const groups=S.groups.filter(g=>g.name.trim()).map(g=>g.dongs.length?{name:g.name.trim(),code:g.code,dongs:g.dongs}:{name:g.name.trim(),code:g.code});
   // 버튼을 하나도 안 만들었으면 추가한 지역 전체를 버튼으로
   const area=$('area').value.trim();
@@ -243,7 +243,7 @@ $('dl').onclick=()=>{const c=build();const miss=[!c.office.name&&'사무소 이�
 
 // 예전 설정 불러오기 (내 사이트의 setup.html 이면 지금 설정을 자동으로 불러와요)
 function loadCfg(c){if(!c||!c.office)return;F.forEach(f=>$(f).value=c.office[f]||'');$('callMobile').value=c.office.callMobile===false?'0':'1';
-  S.color=c.color||S.color;S.cardBg=c.cardBg||'';S.logo=c.office.logo||'';S.photo=c.office.photo||'';S.regions=c.regions||[];
+  S.color=c.color||S.color;S.cardBg=c.cardBg||'';S.brand=c.office.brand||'';S.logo=c.office.logo||'';S.photo=c.office.photo||'';S.regions=c.regions||[];
   if(S.logo){$('logoName').textContent=S.logo;$('logoImg').src=S.logo;$('logoImg').hidden=false}
   if(S.photo){$('photoName').textContent=S.photo;$('photoImg').src=S.photo;$('photoImg').hidden=false;$('pvP').src=S.photo}
   S.groups=[];(c.groups||[]).forEach(g=>{const ds=[...new Set((g.dongs||[]).map(d=>d.replace(/동\d+가$/,'동')))];const m=S.groups.find(h=>h.name===g.name&&h.code===(g.code||'')&&!!h.dongs.length===!!ds.length);if(m)m.dongs=[...new Set([...m.dongs,...ds])];else S.groups.push({name:g.name,code:g.code||'',dongs:ds})});

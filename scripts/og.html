@@ -26,9 +26,11 @@ body{font-family:Pretendard,sans-serif;position:relative;--g:#94703c;--dim:color
 .tel{font-size:44px;font-weight:600;line-height:1.2;letter-spacing:.02em;color:var(--ink);font-variant-numeric:lining-nums tabular-nums}
 .city{position:absolute;right:92px;bottom:84px;width:370px;height:440px;overflow:visible}
 /* 명함: 왼쪽은 문구, 오른쪽은 앞뒤 두 장 */
-.mc .l{left:80px;width:480px;justify-content:center}
+.mc .l{left:80px;top:36px;bottom:36px;width:480px;justify-content:center}
 .gr{display:flex;align-items:center;width:480px;gap:16px;font-size:30px;font-weight:600;color:var(--deep);margin-bottom:26px;white-space:nowrap}
 .gr::before{content:"";flex:none;width:40px;height:2px;background:var(--ac)}
+.gr img{height:124px;max-width:150px;object-fit:contain;mix-blend-mode:multiply;flex:none}
+.gr.b{gap:22px;font-size:34px;margin-bottom:20px}.gr.b::before{display:none}
 .mc h1{font-size:66px;font-weight:700;line-height:1.22;white-space:nowrap}
 .mc p{font-size:30px;font-weight:500;line-height:1.5;margin-top:22px;color:var(--dim);word-break:keep-all}
 .btn{align-self:flex-start;margin-top:34px;border-radius:999px;padding:18px 36px;font-size:32px;font-weight:700;background:var(--ac);color:var(--on)}
@@ -87,14 +89,14 @@ T.boot(C=>{
   const office=`<div class="of">${O.logo?`<img src="${e(O.logo)}" alt="">`:''}<div>${O.slogan?`<small>${e(O.slogan)}</small>`:''}${e(O.name)}</div></div>`;
   if(card){
     const name=O.name.split(/\s+/).map(w=>`<span>${e(w)}</span>`).join(' '),tel=O.mobile||O.phone;
-    b.innerHTML=`<div class="l">${O.greeting?`<div class="gr serif">${e(O.greeting)}</div>`:''}<h1 class="serif">오늘의 시세가<br>담기는 명함</h1>
+    b.innerHTML=`<div class="l">${O.greeting||O.brand?`<div class="gr serif${O.brand?' b':''}">${O.brand?`<img src="${e(O.brand)}" alt="">`:''}${e(O.greeting)}</div>`:''}<h1 class="serif">오늘의 시세가<br>담기는 명함</h1>
         <p>매일 새로 바뀌는 ${e(C.area)}<br>신고가와 부동산 뉴스를 한 장에</p><div class="btn">눌러서 명함 열기</div></div>
       <div class="c2"><h3 class="serif">오늘의 ${e(C.area.split('·')[0])}</h3><div>▲ 신고가</div><div>실거래가</div><div>동네 뉴스</div></div>
       <div class="c1">${O.photo?`<img class="pf" src="${e(O.photo)}" alt="">`:''}${O.logo?`<img class="lg" src="${e(O.logo)}" alt="">`:''}
         <div class="nm serif">${name}</div>${O.slogan?`<div class="sl serif">${e(O.slogan)}</div>`:''}${O.ceo?`<div class="ps">${e(O.position||'대표 공인중개사')}</div><div class="ce serif">${e(O.ceo)}</div>`:''}
         ${tel?`<div class="ph serif">${e(tel)}</div>`:''}</div>`;
     // 문구가 길면 글씨를 줄여요
-    document.fonts.ready.then(()=>{const g=document.querySelector('.gr');if(g){let fs=30;while(g.scrollWidth>g.clientWidth&&fs>18)g.style.fontSize=--fs+'px'}document.title='ready'});
+    document.fonts.ready.then(()=>{const g=document.querySelector('.gr');if(g){let fs=O.brand?34:30;while(g.scrollWidth>g.clientWidth&&fs>18)g.style.fontSize=--fs+'px'}document.title='ready'});
     return;
   }
   const tel=O.phone||O.mobile;
