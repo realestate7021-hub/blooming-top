@@ -27,8 +27,8 @@ body{font-family:Pretendard,sans-serif;position:relative;--g:#94703c;--dim:color
 .city{position:absolute;right:92px;bottom:84px;width:370px;height:440px;overflow:visible}
 /* 명함: 왼쪽은 문구, 오른쪽은 앞뒤 두 장 */
 .mc .l{left:80px;width:480px;justify-content:center}
-.gr{display:flex;align-items:center;gap:16px;font-size:30px;font-weight:600;color:var(--deep);margin-bottom:26px;white-space:nowrap}
-.gr::before{content:"";width:40px;height:2px;background:var(--ac)}
+.gr{display:flex;align-items:center;width:480px;gap:16px;font-size:30px;font-weight:600;color:var(--deep);margin-bottom:26px;white-space:nowrap}
+.gr::before{content:"";flex:none;width:40px;height:2px;background:var(--ac)}
 .mc h1{font-size:66px;font-weight:700;line-height:1.22;white-space:nowrap}
 .mc p{font-size:30px;font-weight:500;line-height:1.5;margin-top:22px;color:var(--dim);word-break:keep-all}
 .btn{align-self:flex-start;margin-top:34px;border-radius:999px;padding:18px 36px;font-size:32px;font-weight:700;background:var(--ac);color:var(--on)}
@@ -93,7 +93,8 @@ T.boot(C=>{
       <div class="c1">${O.photo?`<img class="pf" src="${e(O.photo)}" alt="">`:''}${O.logo?`<img class="lg" src="${e(O.logo)}" alt="">`:''}
         <div class="nm serif">${name}</div>${O.slogan?`<div class="sl serif">${e(O.slogan)}</div>`:''}${O.ceo?`<div class="ps">${e(O.position||'대표 공인중개사')}</div><div class="ce serif">${e(O.ceo)}</div>`:''}
         ${tel?`<div class="ph serif">${e(tel)}</div>`:''}</div>`;
-    document.fonts.ready.then(()=>document.title='ready');
+    // 문구가 길면 글씨를 줄여요
+    document.fonts.ready.then(()=>{const g=document.querySelector('.gr');if(g){let fs=30;while(g.scrollWidth>g.clientWidth&&fs>18)g.style.fontSize=--fs+'px'}document.title='ready'});
     return;
   }
   const tel=O.phone||O.mobile;
