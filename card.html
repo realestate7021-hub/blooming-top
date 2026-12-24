@@ -224,7 +224,7 @@ $('aSave').onclick=()=>{
 };
 // 보내기 (카톡 등)
 $('aShare').onclick=async()=>{
-  const url=location.origin+location.pathname,text=`${OFFICE.name}${OFFICE.ceo?' '+OFFICE.ceo+' 대표':''} 명함이에요. 오늘의 ${AREA} 시세와 뉴스도 함께 보세요.`;
+  const m=document.querySelector('meta[property="og:url"]'),url=m?m.content:location.origin+location.pathname,text=`${OFFICE.name}${OFFICE.ceo?' '+OFFICE.ceo+' 대표':''} 명함이에요. 오늘의 ${AREA} 시세와 뉴스도 함께 보세요.`;
   if(navigator.share){try{await navigator.share({title:OFFICE.name,text,url});return}catch(e){if(e.name==='AbortError')return}}
   try{await navigator.clipboard.writeText(text+' '+url);toast('주소를 복사했어요. 카톡에 붙여 넣으세요')}catch(e){toast('주소: '+url)}
 };

@@ -3,6 +3,7 @@
 import { readFileSync, writeFileSync, existsSync, mkdirSync, rmSync, cpSync, readdirSync, unlinkSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { createHash } from 'node:crypto';
 import { loadConfig, ROOT } from './config.mjs';
 
 const cfg = loadConfig();
@@ -41,8 +42,12 @@ const PAGES = {
   'card.html': { title: `${O.name}${O.ceo ? ` · ${O.ceo} 대표` : ''}`, desc: `오늘의 ${cfg.area} 신고가와 부동산 뉴스가 매일 새로 담기는 명함이에요. 눌러서 뒤집어 보세요.`, og: 'og-card.png' },
 };
 if (cfg.shop) PAGES['shop.html'] = { title: `${cfg.area} 상가 실거래가`, desc: `${O.name}에서 알려 드리는 ${names} 상가·사무실·건물 매매 실거래가. 매일 새벽 갱신.`, og: 'og.png' };
+// 카톡은 한 번 본 그림을 주소로 기억해요. 그림 내용이 바뀌면 주소 끝의 표시도 바뀌게 해서 새 그림을 다시 가져가게 해요
+const h = createHash('sha256').update(read('scripts/og.html')).update(read('assets/theme.js')).update(JSON.stringify(client));
+for (const f of [O.logo, O.photo, O.brand, 'og.png', 'og-news.png', 'og-card.png']) if (f && existsSync(new URL(encodeURIComponent(f), ROOT))) h.update(readFileSync(new URL(encodeURIComponent(f), ROOT)));
+const ver = h.digest('hex').slice(0, 8);
 for (const [file, p] of Object.entries(PAGES)) {
-  const url = site + (file === 'index.html' ? '' : file);
+  const url = site + (file === 'index.html' ? '' : file) + `?v=${ver}`;
   const meta = [
     `<meta name="description" content="${attr(p.desc)}">`,
     `<meta property="og:type" content="website">`,
@@ -50,7 +55,7 @@ for (const [file, p] of Object.entries(PAGES)) {
     `<meta property="og:site_name" content="${attr(O.name)}">`,
     `<meta property="og:title" content="${attr(p.title)}">`,
     `<meta property="og:description" content="${attr(p.desc)}">`,
-    `<meta property="og:image" content="${attr(site + p.og)}">`,
+    `<meta property="og:image" content="${attr(`${site}${p.og}?v=${ver}`)}">`,
     `<meta property="og:image:width" content="1200">`, `<meta property="og:image:height" content="630">`,
     `<meta name="twitter:card" content="summary_large_image">`,
   ].filter(Boolean).join('\n');
