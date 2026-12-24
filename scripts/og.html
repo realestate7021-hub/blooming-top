@@ -25,13 +25,24 @@ body{font-family:Pretendard,sans-serif;position:relative;--g:#94703c;--dim:color
 .ft{font-size:27px;font-weight:500;line-height:1.5;color:var(--dim);word-break:keep-all}
 .tel{font-size:44px;font-weight:600;line-height:1.2;letter-spacing:.02em;color:var(--ink);font-variant-numeric:lining-nums tabular-nums}
 .city{position:absolute;right:92px;bottom:84px;width:370px;height:440px;overflow:visible}
-/* 명함 */
-.mc{--g:#e0c391;--dim:rgba(251,245,234,.84)}
-.mc .ps{font-size:32px;font-weight:500;color:var(--g)}
-.mc .tel+.ft{margin-top:10px}
-.ph{position:absolute;right:100px;top:84px;width:350px;height:446px}
-.ph img{position:relative;width:100%;height:100%;object-fit:cover;object-position:50% 20%;display:block}
-.ph::before{content:"";position:absolute;inset:16px -16px -16px 16px;border:1.5px solid var(--g)}
+/* 명함: 왼쪽은 문구, 오른쪽은 앞뒤 두 장 */
+.mc .l{left:80px;width:480px;justify-content:center}
+.mc h1{font-size:66px;font-weight:700;line-height:1.22;white-space:nowrap}
+.mc p{font-size:30px;font-weight:500;line-height:1.5;margin-top:22px;color:var(--dim);word-break:keep-all}
+.btn{align-self:flex-start;margin-top:34px;border-radius:999px;padding:18px 36px;font-size:32px;font-weight:700;background:var(--ac);color:var(--on)}
+.c1,.c2{position:absolute;border-radius:26px}
+.c2{left:812px;top:84px;width:320px;height:430px;transform:rotate(8deg);background:var(--ac);color:var(--on);padding:44px 26px 0 60px;box-shadow:0 24px 44px -18px rgba(60,40,20,.4)}
+.c2 h3{font-size:30px;font-weight:700;text-align:right;white-space:nowrap}
+.c2 div{height:66px;border-radius:12px;margin-top:22px;display:flex;align-items:center;justify-content:flex-end;padding:0 20px;font-size:27px;font-weight:700;background:color-mix(in srgb,var(--on) 18%,transparent)}
+.c1{left:590px;top:62px;width:350px;height:506px;transform:rotate(-4deg);background:#fff;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:26px;box-shadow:0 28px 54px -16px rgba(60,40,20,.42)}
+.c1::before{content:"";position:absolute;inset:11px;border-radius:17px;border:1.5px solid var(--g);opacity:.6}
+.c1 .pf{width:158px;height:158px;border-radius:50%;object-fit:cover;object-position:50% 20%;border:4px solid #fff;box-shadow:0 0 0 2.5px var(--ac)}
+.c1 .lg{max-width:120px;max-height:62px;object-fit:contain;margin-top:14px}
+.c1 .nm{font-size:27px;font-weight:700;line-height:1.3;margin-top:14px}
+.c1 .nm span{white-space:nowrap}
+.c1 .ps{font-size:21px;font-weight:500;color:var(--g);margin-top:12px}
+.c1 .ce{font-size:42px;font-weight:700;letter-spacing:.1em;margin-right:-.1em;line-height:1.25}
+.c1 .ph{font-size:32px;font-weight:700;margin-top:6px}
 </style>
 </head>
 <body>
@@ -40,8 +51,8 @@ T.boot(C=>{
   const v=T.theme(C.color),O=C.office,e=T.esc,t=window.OGTYPE,b=document.body;
   const market=t==='market',card=t==='card';
   b.className=card?'mc':'';
-  b.style.setProperty('--ink',card?'#fbf5ea':v['--wine']);b.style.setProperty('--ac',v['--pink']);
-  b.style.background={card:`radial-gradient(80% 120% at 85% 0%,rgba(255,214,160,.2),transparent 70%),linear-gradient(140deg,color-mix(in srgb,${v['--wine']} 72%,#a88a70),color-mix(in srgb,${v['--wine']} 90%,#a88a70))`,market:'linear-gradient(135deg,#fff 40%,#f5f4f2)',news:'linear-gradient(135deg,#fbfbfa,#ebeae8)'}[t];
+  b.style.setProperty('--ink',v['--wine']);b.style.setProperty('--on',v['--on']);b.style.setProperty('--ac',v['--pink']);
+  b.style.background={card:'linear-gradient(135deg,#fff 40%,#f5f4f2)',market:'linear-gradient(135deg,#fff 40%,#f5f4f2)',news:'linear-gradient(135deg,#fbfbfa,#ebeae8)'}[t];
   // 실거래가: 점점 높아지는 아파트와 오르는 선
   const city=()=>{
     const hs=[130,185,165,245,320],w=62,gap=15;
@@ -71,15 +82,21 @@ T.boot(C=>{
       ${ln(42,304,132,7)}${ln(196,304,132,7)}</g></svg>`;
   };
   const office=`<div class="of">${O.logo?`<img src="${e(O.logo)}" alt="">`:''}<div>${O.slogan?`<small>${e(O.slogan)}</small>`:''}${e(O.name)}</div></div>`;
-  const tel=card?(O.mobile||O.phone):(O.phone||O.mobile);
-  const foot=`<div class="rule"></div>`+(card
-    ?`${tel?`<div class="tel serif">${e(tel)}</div>`:''}<div class="ft">매일 새로워지는 ${e(C.area)} 신고가와 뉴스</div>`
-    :`<div class="ft">${market?'국토교통부 실거래 자료 · 매일 새벽 갱신':'재건축 · 분양 · 시세 소식 · 매일 새벽 모음'}</div>${tel?`<div class="tel serif" style="margin-top:6px">${e(tel)}</div>`:''}`);
-  const mid=card
-    ?(O.ceo?`<div class="ps">${e(O.position||'대표 공인중개사')}</div><div class="big serif" id="big" style="letter-spacing:.1em">${e(O.ceo)}</div>`
-           :`<div class="ps">${e(C.area)}</div><div class="big serif" id="big">모바일 명함</div>`)
-    :`<div class="big serif" id="big">${e(C.area)}</div><div class="sub serif">${market?'아파트 실거래가 · 신고가':'부동산 뉴스'}</div>`;
-  b.innerHTML=`<div class="frame"></div>${card&&O.photo?`<div class="ph"><img src="${e(O.photo)}" alt=""></div>`:t==='news'?paper():city()}
+  if(card){
+    const name=O.name.split(/\s+/).map(w=>`<span>${e(w)}</span>`).join(' '),tel=O.mobile||O.phone;
+    b.innerHTML=`<div class="l"><h1 class="serif">오늘의 시세가<br>담기는 명함</h1>
+        <p>매일 새로 바뀌는 ${e(C.area)}<br>신고가와 부동산 뉴스를 한 장에</p><div class="btn">눌러서 명함 열기</div></div>
+      <div class="c2"><h3 class="serif">오늘의 ${e(C.area.split('·')[0])}</h3><div>▲ 신고가</div><div>실거래가</div><div>동네 뉴스</div></div>
+      <div class="c1">${O.photo?`<img class="pf" src="${e(O.photo)}" alt="">`:''}${O.logo?`<img class="lg" src="${e(O.logo)}" alt="">`:''}
+        <div class="nm serif">${name}</div>${O.ceo?`<div class="ps">${e(O.position||'대표 공인중개사')}</div><div class="ce serif">${e(O.ceo)}</div>`:''}
+        ${tel?`<div class="ph serif">${e(tel)}</div>`:''}</div>`;
+    document.fonts.ready.then(()=>document.title='ready');
+    return;
+  }
+  const tel=O.phone||O.mobile;
+  const foot=`<div class="rule"></div><div class="ft">${market?'국토교통부 실거래 자료 · 매일 새벽 갱신':'재건축 · 분양 · 시세 소식 · 매일 새벽 모음'}</div>${tel?`<div class="tel serif" style="margin-top:6px">${e(tel)}</div>`:''}`;
+  const mid=`<div class="big serif" id="big">${e(C.area)}</div><div class="sub serif">${market?'아파트 실거래가 · 신고가':'부동산 뉴스'}</div>`;
+  b.innerHTML=`<div class="frame"></div>${market?city():paper()}
     <div class="l">${office}<div class="mid">${mid}</div><div>${foot}</div></div>`;
   // 이름이 길면 글씨를 줄여요
   const big=document.getElementById('big');
