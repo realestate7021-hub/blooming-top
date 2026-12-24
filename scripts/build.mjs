@@ -32,7 +32,7 @@ if (site && !site.endsWith('/')) site += '/';
 
 // 페이지에 넣을 설정 (화면에 필요한 것만)
 const O = cfg.office;
-const client = { office: O, color: cfg.color, area: cfg.area, groups: cfg.groups.map(g => g.name), title: cfg.title, site, shop: cfg.shop };
+const client = { office: O, color: cfg.color, cardBg: cfg.cardBg, area: cfg.area, groups: cfg.groups.map(g => g.name), title: cfg.title, site, shop: cfg.shop };
 const inject = html => html.replace('/*CFG*/null', JSON.stringify(client).replace(/</g, '\\u003c'));
 const names = cfg.groups.map(g => g.name).join('·');
 const PAGES = {
