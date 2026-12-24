@@ -55,8 +55,9 @@ a{color:inherit}
 .pf:not([hidden])+.logo{width:64px;margin-top:14px}
 .pf[hidden],.logo[hidden],.kind:empty{display:none}
 .front h1{font-size:27px}
+.front h1 span{white-space:nowrap}
 .front h1{font-size:30px;font-weight:900;letter-spacing:-.01em;margin:6px 0 2px;line-height:1.2}
-.front .kind{font-size:13px;letter-spacing:.32em;color:var(--deep);margin-right:-.32em}
+.front .kind{font-size:13px;font-weight:500;letter-spacing:.22em;margin-top:6px;color:var(--deep);margin-right:-.22em}
 .orn{display:flex;align-items:center;gap:10px;width:62%;margin:18px auto 16px;color:var(--pink)}
 .orn::before,.orn::after{content:"";flex:1;height:1px;background:currentColor;opacity:.6}
 .orn i{width:7px;height:7px;transform:rotate(45deg);border:1px solid currentColor}
@@ -104,6 +105,8 @@ a{color:inherit}
 .lk{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;text-decoration:none}
 .lk .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;flex:none;background:light-dark(var(--paper2),var(--wine));color:light-dark(var(--deep),var(--gold))}
 .lk.dark .ic{background:var(--wine);color:var(--gold)}
+a.lk[hidden]{display:none}
+.lk.naver .ic{background:#03c75a;color:#fff}
 .lk b{display:block;font-size:15px}
 .lk small{font-size:12.5px;color:var(--mute)}
 .lk .go{margin-left:auto;color:var(--mute)}
@@ -160,6 +163,8 @@ footer{font-size:12px;color:var(--mute);text-align:center;margin-top:20px;line-h
 <div class="links">
   <a class="lk" href="./"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 5-6"/></svg></span><span><b id="lMarketT">아파트 실거래가</b><small id="lMarket">매일 새벽 국토부 자료로 갱신</small></span><span class="go">›</span></a>
   <a class="lk dark" href="news.html"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v8a2 2 0 0 1-2 2"/><path d="M8 9h5M8 13h5"/></svg></span><span><b id="lNewsT">부동산 뉴스</b><small id="lNews">우리 동네 소식</small></span><span class="go">›</span></a>
+  <a class="lk naver" id="lListing" target="_blank" rel="noopener" hidden><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 4l8 7.5V20H4z"/><path d="M10 20v-5h4v5"/></svg></span><span><b>네이버 매물 보기</b><small>매매 · 전세 · 월세</small></span><span class="go">›</span></a>
+  <a class="lk naver" id="lBlog" target="_blank" rel="noopener" hidden><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18H6z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></span><span><b>네이버 블로그</b><small><span id="lBlogA"></span> 부동산 이야기</small></span><span class="go">›</span></a>
 </div>
 
 <footer id="foot"></footer>
@@ -172,12 +177,17 @@ const O=CFG.office;
 const OFFICE={...O,phone:O.phone||'',mobile:O.mobile||'',kakao:O.kakao||'',address:O.address||'',mapQuery:O.mapQuery||O.address||O.name||''};
 const REGN=CFG.groups,AREA=CFG.area;
 const $=id=>document.getElementById(id);
+// 명함 바탕색을 따로 정했으면(cardBg) 밝은 화면에서 그 색을 써요
+if(CFG.cardBg){const r=document.documentElement.style,b=CFG.cardBg,d=r.getPropertyValue('--wine2');
+  r.setProperty('--bg',`light-dark(${b},${d})`);r.setProperty('--paper',`color-mix(in srgb,${b} 35%,#fff)`);r.setProperty('--paper2',`color-mix(in srgb,${b} 94%,#8a6a3c)`)}
+$('lBlogA').textContent=AREA;
+for(const [id,u] of [['lListing',O.listing],['lBlog',O.blog]])if(/^https?:\/\//i.test(u||'')){$(id).href=u;$(id).hidden=false}
 const esc=T.esc;
 const won=v=>{const e=Math.floor(v/10000),m=v%10000;return (e?e+'억':'')+(e&&m?' ':'')+(m?m.toLocaleString('ko-KR')+'만':'')};
 const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1800)};
 
 document.title=`${OFFICE.name}${OFFICE.ceo?' · '+OFFICE.ceo+' 대표':''} 모바일 명함`;
-$('fName').textContent=OFFICE.name;$('fCeo').textContent=OFFICE.ceo||'';$('fPos').textContent=OFFICE.position||'대표 공인중개사';$('fKind').textContent=OFFICE.slogan||'';
+$('fName').innerHTML=OFFICE.name.split(/\s+/).map(w=>`<span>${esc(w)}</span>`).join(' ');$('fCeo').textContent=OFFICE.ceo||'';$('fPos').textContent=OFFICE.position||'대표 공인중개사';$('fKind').textContent=OFFICE.slogan||'';
 if(!OFFICE.ceo)$('fPos').parentNode.remove();
 if(OFFICE.logo){$('logo').src=OFFICE.logo;$('logo').alt=OFFICE.name+' 로고';$('logo').hidden=false;document.querySelector('link[rel=icon]').href=OFFICE.logo}
 $('tDate').textContent=`오늘의 ${AREA} 시세`;$('bTitle').textContent=`오늘의 ${AREA}`;

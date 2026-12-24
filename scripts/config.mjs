@@ -25,7 +25,7 @@ export function loadConfig() {
     name: s(o.name), ceo: s(o.ceo), position: s(o.position) || '대표 공인중개사',
     regNo: s(o.regNo), bizNo: s(o.bizNo), address: s(o.address), mapQuery: s(o.mapQuery),
     phone: s(o.phone), mobile: s(o.mobile), kakao: s(o.kakao), slogan: s(o.slogan),
-    logo: s(o.logo), photo: s(o.photo), blog: s(o.blog), callMobile: o.callMobile !== false,
+    logo: s(o.logo), photo: s(o.photo), listing: link(o.listing), blog: link(o.blog), callMobile: o.callMobile !== false,
   };
   // 그림 파일: config에 이름이 없으면 logo.* / profile.* 를 찾아요
   const files = readdirSync(ROOT).filter(f => /\.(png|jpe?g|webp|gif|svg)$/i.test(f));
@@ -71,6 +71,7 @@ export function loadConfig() {
   const cfg = {
     office, area, regions, groups, coords,
     color: /^#[0-9a-f]{6}$/i.test(s(raw.color)) ? s(raw.color) : '#1f5fd1',
+    cardBg: /^#[0-9a-f]{6}$/i.test(s(raw.cardBg)) ? s(raw.cardBg) : '',
     title: s(raw.title) || `${area} 아파트 실거래가 · 신고가`,
     description: s(raw.description),
     map: raw.map || null,
@@ -83,6 +84,8 @@ export function loadConfig() {
 }
 
 const s = v => (v == null ? '' : String(v)).trim();
+// 주소는 https:// 로 시작하는 것만 써요 ('blog.naver.com/…'처럼 적으면 앞에 붙여 줘요)
+const link = v => { const u = s(v); return !u || /^https?:\/\//i.test(u) ? u : /^[\w-]+(\.[\w-]+)+(\/|$)/.test(u) ? 'https://' + u : ''; };
 // '영등포동1가' → '영등포동' (을지로1가처럼 '동'이 없는 이름은 그대로)
 export const baseDong = d => String(d || '').replace(/동\d+가$/, '동');
 // '서울 서초구' → '서초구', '경기 수원시 영통구' → '영통구'
