@@ -3,10 +3,11 @@
 // 직접 실행: SERVICE_KEY=... node scripts/update.mjs
 import { writeFileSync, readFileSync, existsSync, mkdirSync, rmSync } from 'node:fs';
 import { loadConfig, groupOf, short, baseDong, ROOT } from './config.mjs';
+import { cleanKey } from './key.mjs';
 
 const cfg = loadConfig();
 if (!cfg.ready) { console.log('config.json 이 아직 비어 있어서 실거래가는 건너뛰어요. (설정 도우미로 만든 config.json 을 올려 주세요)'); process.exit(0); }
-const KEY = process.env.SERVICE_KEY;
+const KEY = cleanKey(process.env.SERVICE_KEY);
 if (!KEY) { console.log('::error::SERVICE_KEY 가 없어요. Settings → Secrets and variables → Actions 에 공공데이터포털 인증키를 SERVICE_KEY 이름으로 넣어 주세요.'); process.exit(1); }
 
 // 공공데이터포털 '아파트 매매 실거래가 자료'와 '…상세 자료' 중 활용신청한 쪽을 자동으로 써요
@@ -44,12 +45,12 @@ const ERR = { '30': '인증키가 등록되지 않았어요 (SERVICE_KEY 를 확
 
 async function fetchMonth(lawd, ym) {
   if (apiFixed) return fetchMonth1(lawd, ym);
-  let last;
+  const errs = [];
   for (const api of APIS) {
     API = api;
-    try { const r = await fetchMonth1(lawd, ym); apiFixed = true; console.log('사용하는 API:', api.split('/')[4]); return r; } catch (e) { last = e; }
+    try { const r = await fetchMonth1(lawd, ym); apiFixed = true; console.log('사용하는 API:', api.split('/')[4]); return r; } catch (e) { errs.push(`[${api.split('/')[4]}] ${e.message}`); }
   }
-  throw last;
+  throw new Error(errs.join(' / '));
 }
 async function fetchMonth1(lawd, ym) {
   const items = [];
